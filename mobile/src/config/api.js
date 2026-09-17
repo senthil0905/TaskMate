@@ -11,7 +11,7 @@ const DEV_PORT = '5000';
 
 export const API_BASE_URL = __DEV__
   ? `http://${DEV_IP}:${DEV_PORT}/api`
-  : 'https://your-production-api.com/api';   // TODO: replace before production build
+  : 'https://taskmate-mskq.onrender.com/api';   // TODO: replace before production build
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Axios Instance
