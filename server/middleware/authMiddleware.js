@@ -34,6 +34,7 @@ const authMiddleware = (req, res, next) => {
         next();
 
     } catch (error) {
+        console.error("[AuthDiag] JWT verification failed:", error.name, error.message);
 
         return res.status(401).json({
             success: false,
