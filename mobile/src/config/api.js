@@ -11,7 +11,7 @@ const DEV_PORT = '5000';
 
 // ⚠️ REPLACE THIS AFTER DEPLOYING TO RENDER:
 // Get your URL from Render Dashboard → Your Web Service → URL
-const PROD_API_URL = 'https://taskmate-api.onrender.com/api';
+const PROD_API_URL = 'https://taskmate-api-x0lr.onrender.com/api';
 
 export const API_BASE_URL = __DEV__
   ? `http://${DEV_IP}:${DEV_PORT}/api`
