@@ -32,6 +32,7 @@ A full-stack **Task & Habit Management Application** built with the MERN stack (
 | **Frontend (Web)** | React 19 + Vite 8 + TailwindCSS 4 + Framer Motion + Recharts |
 | **Backend** | Node.js + Express 5 + MySQL 8 (mysql2) + JWT Auth + bcryptjs |
 | **Mobile** | React Native 0.88 + Expo 58 + React Navigation 7 + AsyncStorage |
+| **Desktop** | Electron 28 + Vite + Electron Builder (Windows, macOS, Linux) |
 | **Database** | MySQL 8.0 (13 tables, fully normalized) |
 | **API** | RESTful with Axios on all clients |
 
@@ -66,6 +67,13 @@ TaskMate/
 │   │   └── navigation/     # Navigation setup
 │   ├── app.json
 │   └── package.json
+│
+├── desktop/                # Electron Desktop App
+│   ├── main.js             # Main Electron process
+│   ├── preload.js          # Secure IPC bridge
+│   ├── package.json        # Desktop app config & build
+│   ├── assets/             # Icons & resources
+│   └── .gitignore
 │
 ├── document/               # Screenshots & Design Assets (Pre-implementation)
 │   ├── db.png              # Database schema diagram
@@ -197,6 +205,44 @@ Scan QR code with **Expo Go** app (iOS/Android) or run on emulator:
 
 ---
 
+### 5. Desktop App Setup
+
+```bash
+cd desktop
+npm install
+
+# Development (runs Vite + Electron concurrently)
+npm run dev
+
+# Build for production
+npm run build
+
+# Build unpacked (for testing)
+npm run build:dir
+
+# Preview production build
+npm run preview
+```
+
+**Platform-specific builds:**
+```bash
+# Windows (NSIS installer)
+npm run build -- --win
+
+# macOS (DMG)
+npm run build -- --mac
+
+# Linux (AppImage)
+npm run build -- --linux
+```
+
+**Requirements:**
+- Node.js 18+
+- The web client must be built first (`cd ../client && npm run build`)
+- For development: runs Vite dev server + Electron with hot reload
+
+---
+
 ## 📱 Screenshots (Pre-Implementation Designs)
 
 ### Database Schema
@@ -304,12 +350,17 @@ Use a process manager like `concurrently` or run in separate terminals:
 # Terminal 1 - Server
 cd server && npm run dev
 
-# Terminal 2 - Client
+# Terminal 2 - Client (Web)
 cd client && npm run dev
 
 # Terminal 3 - Mobile
 cd mobile && npx expo start
+
+# Terminal 4 - Desktop (Electron)
+cd desktop && npm run dev
 ```
+
+**Quick start (all in one):** The desktop `npm run dev` command automatically starts both the Vite dev server and Electron concurrently.
 
 ### Database Migrations
 

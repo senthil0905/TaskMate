@@ -4,14 +4,18 @@ import * as SecureStore from 'expo-secure-store';
 // ─────────────────────────────────────────────────────────────────────────────
 // API Base URL
 // • DEV : use your PC's LAN IP so physical devices on the same Wi-Fi can reach it
-// • PROD: swap to your deployed API domain before building for release
+// • PROD: replace with your Render.com URL after deploying the API
 // ─────────────────────────────────────────────────────────────────────────────
 const DEV_IP = '172.16.60.207';   // ← your PC's IPv4 on local network
 const DEV_PORT = '5000';
 
+// ⚠️ REPLACE THIS AFTER DEPLOYING TO RENDER:
+// Get your URL from Render Dashboard → Your Web Service → URL
+const PROD_API_URL = 'https://taskmate-api.onrender.com/api';
+
 export const API_BASE_URL = __DEV__
   ? `http://${DEV_IP}:${DEV_PORT}/api`
-  : 'https://taskmate-mskq.onrender.com/api';   // TODO: replace before production build
+  : PROD_API_URL;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Axios Instance
