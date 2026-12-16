@@ -16,15 +16,6 @@ router.get("/test", (req, res) => {
   });
 });
 
-// Debug body parsing
-router.post("/debug-body", (req, res) => {
-  res.json({
-    success: true,
-    body: req.body,
-    headers: req.headers
-  });
-});
-
 // Forgot Password
 router.post("/forgot-password", forgotPassword);
 
