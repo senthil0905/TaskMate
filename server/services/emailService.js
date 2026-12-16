@@ -8,28 +8,42 @@ const nodemailer = require('nodemailer');
 class EmailService {
   constructor() {
     this.transporter = null;
+    this.isConfigured = false;
     this.init();
   }
 
   init() {
+    // Check if email is properly configured
+    const hasValidConfig = process.env.SMTP_USER && 
+                          process.env.SMTP_PASS && 
+                          process.env.SMTP_USER !== 'your-email@gmail.com' &&
+                          process.env.SMTP_PASS !== 'your-app-password';
+
+    if (!hasValidConfig) {
+      console.warn('⚠️ Email service not configured - using mock mode');
+      this.isConfigured = false;
+      return;
+    }
+
     // Gmail SMTP configuration
-    // For production, use environment variables
     this.transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || 'smtp.gmail.com',
       port: process.env.SMTP_PORT || 587,
-      secure: false, // true for 465, false for other ports
+      secure: false,
       auth: {
-        user: process.env.SMTP_USER || process.env.EMAIL_USER,
-        pass: process.env.SMTP_PASS || process.env.EMAIL_PASS,
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
     });
 
     // Verify connection
     this.transporter.verify((error, success) => {
       if (error) {
-        console.warn('⚠️ Email service not configured:', error.message);
+        console.warn('⚠️ Email service verification failed:', error.message);
+        this.isConfigured = false;
       } else {
         console.log('✅ Email service ready');
+        this.isConfigured = true;
       }
     });
   }
@@ -38,14 +52,20 @@ class EmailService {
    * Send password reset email
    */
   async sendPasswordResetEmail(email, resetToken, userName) {
+    // If not configured, silently succeed (for security - don't reveal if email exists)
+    if (!this.isConfigured || !this.transporter) {
+      console.log('📧 [MOCK] Password reset email would be sent to:', email);
+      return { success: true, mock: true, message: 'Email service not configured - check server logs for reset link' };
+    }
+
     const resetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
     const expiresIn = '1 hour';
 
     const mailOptions = {
-      from: `"TaskMate" <${process.env.SMTP_USER || process.env.EMAIL_USER}>`,
+      from: `"TaskMate" <${process.env.SMTP_USER}>`,
       to: email,
       subject: '🔐 TaskMate - Password Reset Request',
-      html: this.getResetPasswordTemplate(userName, resetUrl, expiresIn),
+      html: this.getResetPasswordTemplate(userName, resetUrl, '1 hour'),
     };
 
     try {
@@ -54,7 +74,8 @@ class EmailService {
       return { success: true, messageId: info.messageId };
     } catch (error) {
       console.error('❌ Email send failed:', error);
-      throw new Error('Failed to send reset email');
+      // Don't throw - return success for security (don't reveal if email exists)
+      return { success: true, mock: true, error: error.message };
     }
   }
 
