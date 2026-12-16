@@ -29,7 +29,7 @@ export default function ResetPasswordScreen({ navigation, route }) {
   const [token, setToken] = useState('');
 
   useEffect(() => {
-    // Get token from query params
+    // Get token from query params - React Native compatible parsing
     const url = route.params?.url || '';
     const tokenMatch = url.match(/[?&]token=([^&]+)/);
     if (tokenMatch && tokenMatch[1]) {
