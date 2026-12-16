@@ -6,13 +6,18 @@ require("dotenv").config();
 const app = express();
 
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Debug middleware to log request body
 app.use((req, res, next) => {
   console.log(`[${req.method}] ${req.path}`, 'Body:', req.body);
   next();
+});
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Import Routes
