@@ -30,10 +30,10 @@ export default function ResetPasswordScreen({ navigation, route }) {
 
   useEffect(() => {
     // Get token from query params
-    const urlParams = new URLSearchParams(route.params?.url?.split('?')[1] || '');
-    const tokenFromUrl = urlParams.get('token');
-    if (tokenFromUrl) {
-      setToken(tokenFromUrl);
+    const url = route.params?.url || '';
+    const tokenMatch = url.match(/[?&]token=([^&]+)/);
+    if (tokenMatch && tokenMatch[1]) {
+      setToken(decodeURIComponent(tokenMatch[1]));
     }
   }, [route.params]);
 
