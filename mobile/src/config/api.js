@@ -22,7 +22,7 @@ export const API_BASE_URL = __DEV__
 // ─────────────────────────────────────────────────────────────────────────────
 const API = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 60000, // Increased for Render cold starts (free tier spins down)
   headers: {
     'Content-Type': 'application/json',
   },
