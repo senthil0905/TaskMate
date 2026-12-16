@@ -33,6 +33,18 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// JSON parsing error handler - must come after express.json()
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    console.error('[JSON Parse Error]', err.message);
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid JSON in request body'
+    });
+  }
+  next(err);
+});
+
 // Import Routes
 const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
