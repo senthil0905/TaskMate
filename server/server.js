@@ -5,14 +5,32 @@ require("dotenv").config();
 
 const app = express();
 
+// Trust proxy for Render/Cloudflare
+app.set('trust proxy', 1);
+
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '10mb', strict: false }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Debug middleware to log request body
+// Raw body parser for debugging
 app.use((req, res, next) => {
-  console.log(`[${req.method}] ${req.path}`, 'Body:', req.body);
-  next();
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+    let data = '';
+    req.on('data', chunk => { data += chunk; });
+    req.on('end', () => {
+      console.log(`[RAW ${req.method}] ${req.path}`, data);
+      if (data && !req.body) {
+        try {
+          req.body = JSON.parse(data);
+        } catch (e) {
+          console.log('Failed to parse JSON:', e.message);
+        }
+      }
+      next();
+    });
+  } else {
+    next();
+  }
 });
 
 // Health check endpoint
