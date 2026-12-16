@@ -1,6 +1,142 @@
 const pool = require("../config/db");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const emailService = require("../services/emailService");
+
+// ===============================
+// Forgot Password - Send reset email
+// ===============================
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required."
+      });
+    }
+
+    const [users] = await pool.query(
+      "SELECT user_id, name, email FROM users WHERE email = ?",
+      [email.toLowerCase()]
+    );
+
+    // Always return success for security (don't reveal if email exists)
+    if (users.length === 0) {
+      return res.json({
+        success: true,
+        message: "If the email exists, a reset link has been sent."
+      });
+    }
+
+    const user = users[0];
+
+    // Generate secure reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    // Store token in database
+    await pool.query(
+      `INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)`,
+      [user.user_id, resetToken, expiresAt]
+    );
+
+    // Send reset email
+    try {
+      await emailService.sendPasswordResetEmail(user.email, resetToken, user.name);
+    } catch (emailError) {
+      console.error('Email send failed:', emailError);
+      // Don't reveal email failure to user
+    }
+
+    res.json({
+      success: true,
+      message: "If the email exists, a reset link has been sent."
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Server Error"
+    });
+  }
+};
+
+// ===============================
+// Reset Password - Validate token & update password
+// ===============================
+exports.resetPassword = async (req, res) => {
+  try {
+    const { token, password, confirmPassword } = req.body;
+
+    if (!token || !password || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required."
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords do not match."
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters."
+      });
+    }
+
+    // Find valid token
+    const [resets] = await pool.query(
+      `SELECT * FROM password_resets 
+       WHERE token = ? AND expires_at > NOW() AND used = 0`,
+      [token]
+    );
+
+    if (resets.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset token."
+      });
+    }
+
+    const reset = resets[0];
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Update user password
+    await pool.query(
+      "UPDATE users SET password = ? WHERE user_id = ?",
+      [hashedPassword, reset.user_id]
+    );
+
+    // Mark token as used
+    await pool.query(
+      "UPDATE password_resets SET used = 1 WHERE reset_id = ?",
+      [reset.reset_id]
+    );
+
+    res.json({
+      success: true,
+      message: "Password reset successful. You can now login."
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: "Server Error"
+    });
+  }
+};
 
 // ===============================
 // Register

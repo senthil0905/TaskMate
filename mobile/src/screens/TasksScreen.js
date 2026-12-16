@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
+import DatePicker from '../components/common/DatePicker';
 import EmptyState from '../components/common/EmptyState';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { taskService } from '../services/taskService';
@@ -144,7 +145,13 @@ function TaskModal({ visible, onClose, onSave, initial, colors }) {
             </TouchableOpacity>
           ))}
         </View>
-        <Input label="Due Date (YYYY-MM-DD)" value={dueDate} onChangeText={setDueDate} placeholder="e.g. 2024-12-31" keyboardType="numbers-and-punctuation" />
+        <DatePicker
+          label="Due Date"
+          value={dueDate}
+          onChange={setDueDate}
+          placeholder="Select date"
+          minDate={new Date().toISOString().split('T')[0]}
+        />
         <Button title={initial ? 'Save Changes' : 'Create Task'} onPress={handleSave} loading={saving} style={{ marginTop: 8 }} />
       </View>
     </Modal>

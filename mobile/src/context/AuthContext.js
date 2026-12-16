@@ -51,6 +51,16 @@ export function AuthProvider({ children }) {
     return login(email, password);
   }
 
+  // ─── Forgot Password ──────────────────────────────────────────────────────
+  async function forgotPassword(email) {
+    await API.post('/auth/forgot-password', { email });
+  }
+
+  // ─── Reset Password ───────────────────────────────────────────────────────
+  async function resetPassword(token, password, confirmPassword) {
+    await API.post('/auth/reset-password', { token, password, confirmPassword });
+  }
+
   // ─── Logout ───────────────────────────────────────────────────────────────
   async function logout() {
     try {
@@ -72,7 +82,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, updateCachedUser }}
+      value={{ user, token, loading, login, register, forgotPassword, resetPassword, logout, updateCachedUser }}
     >
       {children}
     </AuthContext.Provider>

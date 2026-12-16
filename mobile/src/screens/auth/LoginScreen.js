@@ -107,6 +107,15 @@ export default function LoginScreen({ navigation }) {
             style={styles.loginBtn}
           />
 
+          <TouchableOpacity
+            style={styles.forgotPasswordBtn}
+            onPress={() => navigation.navigate('ForgotPassword')}
+          >
+            <Text style={[Typography.styles.captionMedium, { color: colors.primary }]}>
+              Forgot Password?
+            </Text>
+          </TouchableOpacity>
+
           <View style={styles.footer}>
             <Text style={[Typography.styles.caption, { color: colors.textSecondary }]}>
               Don't have an account?{' '}
@@ -178,5 +187,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  forgotPasswordBtn: {
+    alignSelf: 'center',
+    marginTop: 12,
+    marginBottom: 20,
+    paddingVertical: 4,
   },
 });
