@@ -12,6 +12,22 @@ app.use(cors());
 app.use(express.json({ limit: '10mb', strict: false }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Debug middleware to log raw body
+app.use((req, res, next) => {
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => {
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      console.log(`[${req.method}] ${req.path} - Raw Body:`, rawBody);
+      console.log(`[${req.method}] ${req.path} - Parsed Body:`, req.body);
+      next();
+    });
+  } else {
+    next();
+  }
+});
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
