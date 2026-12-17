@@ -10,6 +10,7 @@ const emailService = require("../services/emailService");
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
+    console.log('[forgot] Request received for email:', email);
 
     if (!email) {
       return res.status(400).json({
@@ -23,6 +24,8 @@ exports.forgotPassword = async (req, res) => {
       [email.toLowerCase()]
     );
 
+    console.log('[forgot] User found:', users.length > 0);
+
     // Always return success for security (don't reveal if email exists)
     if (users.length === 0) {
       return res.json({
@@ -32,6 +35,7 @@ exports.forgotPassword = async (req, res) => {
     }
 
     const user = users[0];
+    console.log('[forgot] User ID:', user.user_id, 'Name:', user.name);
 
     // Generate secure reset token
     const resetToken = crypto.randomBytes(32).toString('hex');
@@ -42,12 +46,15 @@ exports.forgotPassword = async (req, res) => {
       `INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)`,
       [user.user_id, resetToken, expiresAt]
     );
+    console.log('[forgot] Token stored in DB, expires:', expiresAt.toISOString());
 
     // Send reset email
+    console.log('[forgot] Calling emailService.sendPasswordResetEmail...');
     try {
-      await emailService.sendPasswordResetEmail(user.email, resetToken, user.name);
+      const emailResult = await emailService.sendPasswordResetEmail(user.email, resetToken, user.name);
+      console.log('[forgot] Email service result:', emailResult);
     } catch (emailError) {
-      console.error('Email send failed:', emailError);
+      console.error('[forgot] Email service threw error:', emailError);
       // Don't reveal email failure to user
     }
 
@@ -57,7 +64,7 @@ exports.forgotPassword = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
+    console.error('[forgot] ERROR:', error);
     res.status(500).json({
       success: false,
       message: "Server Error"

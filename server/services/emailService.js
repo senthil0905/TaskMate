@@ -36,6 +36,10 @@ class EmailService {
     const html = this.getResetPasswordTemplate(userName, webResetUrl, mobileResetUrl, expiresIn);
 
     try {
+      console.log('[brevo] Sending reset email to:', email);
+      console.log('[brevo] FROM_EMAIL:', FROM_EMAIL);
+      console.log('[brevo] API_KEY prefix:', BREVO_API_KEY?.substring(0, 10) + '...');
+
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
@@ -46,7 +50,7 @@ class EmailService {
         body: JSON.stringify({
           sender: {
             name: FROM_NAME,
-            email: FROM_EMAIL.replace(/.*<(.*)>/, '$1'), // Extract email from "Name <email>"
+            email: FROM_EMAIL.replace(/.*<(.*)>/, '$1'),
           },
           to: [{ email, name: userName }],
           subject: '🔐 TaskMate - Password Reset Request',
@@ -54,16 +58,27 @@ class EmailService {
         }),
       });
 
-      const data = await response.json();
+      const bodyText = await response.text();
+      console.log('[brevo] Response status:', response.status);
+      console.log('[brevo] Response body:', bodyText);
+
+      let data;
+      try {
+        data = JSON.parse(bodyText);
+      } catch (e) {
+        data = { raw: bodyText };
+      }
 
       if (!response.ok) {
-        throw new Error(data.message || data.error || 'Failed to send email via Brevo');
+        const errorMsg = data.message || data.error || data.raw || `Brevo HTTP ${response.status}`;
+        console.error('[brevo] ERROR:', errorMsg);
+        throw new Error(errorMsg);
       }
 
       console.log('✅ Password reset email sent via Brevo:', data.messageId);
       return { success: true, messageId: data.messageId };
     } catch (error) {
-      console.error('❌ Email send failed:', error);
+      console.error('❌ Email send failed:', error.message);
       // Don't throw - return success for security (don't reveal if email exists)
       return { success: true, mock: true, error: error.message };
     }
