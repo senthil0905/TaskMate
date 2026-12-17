@@ -55,17 +55,23 @@ class EmailService {
     // If not configured, silently succeed (for security - don't reveal if email exists)
     if (!this.isConfigured || !this.transporter) {
       console.log('📧 [MOCK] Password reset email would be sent to:', email);
-      return { success: true, mock: true, message: 'Email service not configured - check server logs for reset link' };
+      // Return the reset URLs for testing
+      const webResetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
+      const mobileResetUrl = `taskmate://reset-password?token=${resetToken}`;
+      console.log('📧 [MOCK] Web reset URL:', webResetUrl);
+      console.log('📧 [MOCK] Mobile reset URL:', mobileResetUrl);
+      return { success: true, mock: true, message: 'Email service not configured - check server logs for reset links', webResetUrl, mobileResetUrl };
     }
 
-    const resetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
+    const webResetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
+    const mobileResetUrl = `taskmate://reset-password?token=${resetToken}`;
     const expiresIn = '1 hour';
 
     const mailOptions = {
       from: `"TaskMate" <${process.env.SMTP_USER}>`,
       to: email,
       subject: '🔐 TaskMate - Password Reset Request',
-      html: this.getResetPasswordTemplate(userName, resetUrl, '1 hour'),
+      html: this.getResetPasswordTemplate(userName, webResetUrl, mobileResetUrl, expiresIn),
     };
 
     try {
@@ -82,7 +88,7 @@ class EmailService {
   /**
    * HTML email template for password reset
    */
-  getResetPasswordTemplate(userName, resetUrl, expiresIn) {
+  getResetPasswordTemplate(userName, webResetUrl, mobileResetUrl, expiresIn) {
     return `
 <!DOCTYPE html>
 <html>
@@ -100,23 +106,37 @@ class EmailService {
   <div style="background: #FFFFFF; padding: 40px; border: 1px solid #E5E7EB; border-top: none; border-radius: 0 0 16px 16px;">
     <p style="font-size: 16px; color: #1A1A2E; margin-top: 0;">Hi <strong>${userName}</strong>,</p>
     
-    <p style="font-size: 16px; color: #4B5563;">You requested to reset your TaskMate password. Click the button below to create a new password:</p>
+    <p style="font-size: 16px; color: #4B5563;">You requested to reset your TaskMate password. Choose how you'd like to reset:</p>
     
-    <div style="text-align: center; margin: 32px 0;">
-      <a href="${resetUrl}" 
+    <!-- Mobile App Button -->
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${mobileResetUrl}" 
+         style="display: inline-block; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #FFFFFF; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+        📱 Open in TaskMate App
+      </a>
+    </div>
+    
+    <p style="font-size: 14px; color: #6B7280; text-align: center; margin: 16px 0;">
+      — OR —
+    </p>
+    
+    <!-- Web Button -->
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${webResetUrl}" 
          style="display: inline-block; background: linear-gradient(135deg, #6C63FF 0%, #8B83FF 100%); color: #FFFFFF; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);">
-        Reset My Password
+        🌐 Reset via Web Browser
       </a>
     </div>
     
     <p style="font-size: 14px; color: #6B7280; text-align: center;">
-      Or copy this link: <br>
-      <span style="word-break: break-all; color: #6C63FF;">${resetUrl}</span>
+      Or copy a link: <br>
+      <span style="word-break: break-all; color: #10B981;">${mobileResetUrl}</span><br>
+      <span style="word-break: break-all; color: #6C63FF;">${webResetUrl}</span>
     </p>
     
     <div style="background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 8px; padding: 16px; margin: 24px 0;">
       <p style="margin: 0; font-size: 14px; color: #92400E;">
-        <strong>⚠️ Important:</strong> This link expires in <strong>1 hour</strong> for security reasons. 
+        <strong>⚠️ Important:</strong> This link expires in <strong>${expiresIn}</strong> for security reasons. 
         If you didn't request this, please ignore this email.
       </p>
     </div>

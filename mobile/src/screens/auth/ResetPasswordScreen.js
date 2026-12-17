@@ -98,7 +98,7 @@ export default function ResetPasswordScreen({ navigation, route }) {
           </TouchableOpacity>
           <View style={styles.logoCircle}>
             <Feather name="unlock" size={36} color="#FFFFFF" />
-          </TouchableOpacity>
+          </View>
           <Text style={styles.heroTitle}>Reset Password</Text>
           <Text style={styles.heroSub}>Enter your new password below</Text>
         </View>
@@ -222,5 +222,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
-  },
-};
+  }
+});
