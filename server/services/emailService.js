@@ -1,83 +1,67 @@
 /**
- * Email Service - Nodemailer with Gmail SMTP
+ * Email Service - Brevo API (works on Render free tier, no domain required)
  * For production, use SendGrid, Mailgun, or similar
  */
 
-const nodemailer = require('nodemailer');
+const BREVO_API_KEY = process.env.BREVO_API_KEY;
+const FROM_EMAIL = process.env.FROM_EMAIL || 'TaskMate <noreply@taskmate.app>';
+const FROM_NAME = process.env.FROM_NAME || 'TaskMate';
 
 class EmailService {
   constructor() {
-    this.transporter = null;
-    this.isConfigured = false;
-    this.init();
-  }
-
-  init() {
-    // Check if email is properly configured
-    const hasValidConfig = process.env.SMTP_USER && 
-                          process.env.SMTP_PASS && 
-                          process.env.SMTP_USER !== 'your-email@gmail.com' &&
-                          process.env.SMTP_PASS !== 'your-app-password';
-
-    if (!hasValidConfig) {
-      console.warn('⚠️ Email service not configured - using mock mode');
-      this.isConfigured = false;
-      return;
+    this.isConfigured = !!BREVO_API_KEY;
+    if (this.isConfigured) {
+      console.log('✅ Email service ready (Brevo API)');
+    } else {
+      console.warn('⚠️ BREVO_API_KEY not set - using mock mode');
     }
-
-    // Gmail SMTP configuration
-    this.transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: process.env.SMTP_PORT || 587,
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-
-    // Verify connection
-    this.transporter.verify((error, success) => {
-      if (error) {
-        console.warn('⚠️ Email service verification failed:', error.message);
-        this.isConfigured = false;
-      } else {
-        console.log('✅ Email service ready');
-        this.isConfigured = true;
-      }
-    });
   }
 
   /**
-   * Send password reset email
+   * Send password reset email via Brevo API
    */
   async sendPasswordResetEmail(email, resetToken, userName) {
+    const webResetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
+    const mobileResetUrl = `taskmate://reset-password?token=${resetToken}`;
+    const expiresIn = '1 hour';
+
     // If not configured, silently succeed (for security - don't reveal if email exists)
-    if (!this.isConfigured || !this.transporter) {
+    if (!this.isConfigured) {
       console.log('📧 [MOCK] Password reset email would be sent to:', email);
-      // Return the reset URLs for testing
-      const webResetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
-      const mobileResetUrl = `taskmate://reset-password?token=${resetToken}`;
       console.log('📧 [MOCK] Web reset URL:', webResetUrl);
       console.log('📧 [MOCK] Mobile reset URL:', mobileResetUrl);
       return { success: true, mock: true, message: 'Email service not configured - check server logs for reset links', webResetUrl, mobileResetUrl };
     }
 
-    const webResetUrl = `${process.env.CLIENT_URL || 'https://taskmate-web.vercel.app'}/reset-password?token=${resetToken}`;
-    const mobileResetUrl = `taskmate://reset-password?token=${resetToken}`;
-    const expiresIn = '1 hour';
-
-    const mailOptions = {
-      from: `"TaskMate" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: '🔐 TaskMate - Password Reset Request',
-      html: this.getResetPasswordTemplate(userName, webResetUrl, mobileResetUrl, expiresIn),
-    };
+    const html = this.getResetPasswordTemplate(userName, webResetUrl, mobileResetUrl, expiresIn);
 
     try {
-      const info = await this.transporter.sendMail(mailOptions);
-      console.log('✅ Password reset email sent:', info.messageId);
-      return { success: true, messageId: info.messageId };
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': BREVO_API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: {
+            name: FROM_NAME,
+            email: FROM_EMAIL.replace(/.*<(.*)>/, '$1'), // Extract email from "Name <email>"
+          },
+          to: [{ email, name: userName }],
+          subject: '🔐 TaskMate - Password Reset Request',
+          htmlContent: html,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || 'Failed to send email via Brevo');
+      }
+
+      console.log('✅ Password reset email sent via Brevo:', data.messageId);
+      return { success: true, messageId: data.messageId };
     } catch (error) {
       console.error('❌ Email send failed:', error);
       // Don't throw - return success for security (don't reveal if email exists)
@@ -160,8 +144,14 @@ class EmailService {
    * Test email configuration
    */
   async testConnection() {
+    if (!this.isConfigured) {
+      return { success: false, error: 'BREVO_API_KEY not configured' };
+    }
     try {
-      await this.transporter.verify();
+      // Brevo API key format check
+      if (!BREVO_API_KEY.startsWith('xkeysib-')) {
+        return { success: false, error: 'Invalid Brevo API key format (should start with xkeysib-)' };
+      }
       return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
