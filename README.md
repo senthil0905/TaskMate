@@ -31,7 +31,7 @@ A full-stack **Task & Habit Management Application** built with the MERN stack (
 |-------|------------|
 | **Frontend (Web)** | React 19 + Vite 8 + TailwindCSS 4 + Framer Motion + Recharts |
 | **Backend** | Node.js + Express 5 + MySQL 8 (mysql2) + JWT Auth + bcryptjs |
-| **Mobile** | React Native 0.88 + Expo 58 + React Navigation 7 + AsyncStorage |
+| **Mobile** | React Native 0.88 + Expo 58 + React Navigation 7 + AsyncStorage + @react-native-community/datetimepicker + expo-notifications |
 | **Desktop** | Electron 28 + Vite + Electron Builder (Windows, macOS, Linux) |
 | **Database** | MySQL 8.0 (13 tables, fully normalized) |
 | **API** | RESTful with Axios on all clients |
@@ -49,7 +49,7 @@ TaskMate/
 │   │   ├── services/       # API service layer (axios)
 │   │   └── context/        # React Context (Auth, Theme)
 │   └── package.json
-│
+
 ├── server/                 # Express API Server
 │   ├── config/             # DB connection, env config
 │   ├── controllers/        # Route handlers (auth, tasks, habits, friends, calendar, stats, notifications, settings)
@@ -57,7 +57,7 @@ TaskMate/
 │   ├── routes/             # API route definitions
 │   ├── server.js           # Entry point
 │   └── package.json
-│
+
 ├── mobile/                 # React Native App (Expo)
 │   ├── src/
 │   │   ├── screens/        # Screens (Login, Tasks, Habits, Calendar, Statistics, Profile, Settings)
@@ -67,21 +67,21 @@ TaskMate/
 │   │   └── navigation/     # Navigation setup
 │   ├── app.json
 │   └── package.json
-│
+
 ├── desktop/                # Electron Desktop App
 │   ├── main.js             # Main Electron process
 │   ├── preload.js          # Secure IPC bridge
 │   ├── package.json        # Desktop app config & build
 │   ├── assets/             # Icons & resources
 │   └── .gitignore
-│
+
 ├── document/               # Screenshots & Design Assets (Pre-implementation)
 │   ├── db.png              # Database schema diagram
 │   ├── h.png               # Home/Dashboard design
 │   ├── statics.png         # Statistics/Charts design
 │   ├── tc.png              # Task/Calendar design
 │   └── Screenshot_2026-12-08-09-59-42-73_*.jpg  # Mobile app designs
-│
+
 ├── taskmate_schema.sql     # Complete MySQL schema dump
 ├── .gitignore
 └── README.md
