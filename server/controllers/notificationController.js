@@ -127,3 +127,30 @@ exports.deleteNotification = async (req, res) => {
         res.status(500).json({ success: false, message: "Server Error" });
     }
 };
+
+exports.registerPushToken = async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+        const { token } = req.body;
+        
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: "Push token is required"
+            });
+        }
+        
+        // Store or update push token
+        await pool.query(
+            `INSERT INTO user_push_tokens (user_id, token, platform, updated_at) 
+             VALUES (?, ?, ?, NOW()) 
+             ON DUPLICATE KEY UPDATE token = VALUES(token), platform = VALUES(platform), updated_at = NOW()`,
+            [userId, token, req.body.platform || 'unknown']
+        );
+        
+        res.json({ success: true, message: "Push token registered" });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Server Error" });
+    }
+};

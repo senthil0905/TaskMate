@@ -20,7 +20,7 @@ import { Typography, Spacing } from '../../theme';
 
 export default function ForgotPasswordScreen({ navigation }) {
   const { forgotPassword } = useAuth();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -60,7 +60,7 @@ export default function ForgotPasswordScreen({ navigation }) {
       style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"

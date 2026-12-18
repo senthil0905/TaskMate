@@ -103,6 +103,17 @@ export default function ProfileScreen({ navigation }) {
     ]);
   }
 
+  async function handleLogout() {
+    try {
+      console.log('Sign out button pressed');
+      await logout();
+      console.log('Logout successful');
+    } catch (e) {
+      console.error('Logout error:', e);
+      Alert.alert('Error', 'Failed to sign out. Please try again.');
+    }
+  }
+
   if (loading) return <LoadingSpinner style={{ flex: 1, backgroundColor: colors.background }} />;
 
   return (
@@ -159,7 +170,7 @@ export default function ProfileScreen({ navigation }) {
           </TouchableOpacity>
         </Card>
 
-        <Button title="Sign Out" variant="secondary" onPress={logout} style={styles.logoutBtn} />
+        <Button title="Sign Out" variant="secondary" onPress={handleLogout} style={styles.logoutBtn} />
         <Button title="Delete Account" variant="danger" onPress={handleDeleteAccount} style={styles.deleteBtn} />
       </ScrollView>
 

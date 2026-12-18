@@ -68,9 +68,11 @@ export function AuthProvider({ children }) {
       await AsyncStorage.removeItem(USER_KEY);
     } catch (e) {
       console.warn('AuthContext: logout cleanup error', e);
+    } finally {
+      // Always clear state even if storage cleanup fails
+      setToken(null);
+      setUser(null);
     }
-    setToken(null);
-    setUser(null);
   }
 
   // ─── Update cached user (used by ProfileScreen after profile edit) ────────

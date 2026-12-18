@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   RefreshControl, Modal, Alert, TextInput, Platform,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
@@ -26,6 +27,8 @@ function TaskItem({ task, onToggle, onEdit, onDelete, colors }) {
   const done = task.status === 'completed';
   const overdue = !done && isOverdue(task.due_date);
   const pc = PRIORITY_COLORS[task.priority] || colors.primary;
+  const isOwner = task.is_owner || (task.user_id !== undefined && task.user_id === null);
+  const ownerName = task.owner_name;
 
   return (
     <Card style={styles.taskItem}>
@@ -70,6 +73,11 @@ function TaskItem({ task, onToggle, onEdit, onDelete, colors }) {
                 {overdue ? '⚠ ' : '📅 '}{formatDate(task.due_date)}
               </Text>
             )}
+            {!task.is_owner && task.owner_name && (
+              <Text style={[Typography.styles.tiny, { color: colors.textSecondary, marginLeft: 8 }]}>
+                👤 {task.owner_name}
+              </Text>
+            )}
           </View>
         </View>
         <View style={styles.actions}>
@@ -90,6 +98,7 @@ function TaskModal({ visible, onClose, onSave, initial, colors }) {
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
   const [dueDate, setDueDate] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -108,6 +117,16 @@ function TaskModal({ visible, onClose, onSave, initial, colors }) {
     setSaving(true);
     await onSave({ title: title.trim(), description: description.trim(), priority, due_date: dueDate || null });
     setSaving(false);
+  }
+
+  function onDateChange({ nativeEvent }) {
+    if (nativeEvent.timestamp !== undefined) {
+      const date = new Date(nativeEvent.timestamp);
+      setDueDate(date.toISOString().split('T')[0]);
+      setShowDatePicker(false);
+    } else {
+      setShowDatePicker(false);
+    }
   }
 
   return (
@@ -144,7 +163,35 @@ function TaskModal({ visible, onClose, onSave, initial, colors }) {
             </TouchableOpacity>
           ))}
         </View>
-        <Input label="Due Date (YYYY-MM-DD)" value={dueDate} onChangeText={setDueDate} placeholder="e.g. 2024-12-31" keyboardType="numbers-and-punctuation" />
+        <View style={styles.datePickerRow}>
+          <Text style={[Typography.styles.captionMedium, { color: colors.textSecondary, marginBottom: 8 }]}>Due Date</Text>
+          <TouchableOpacity onPress={() => setShowDatePicker(true)} style={styles.dateInput}>
+            <Text style={[Typography.styles.body, { color: dueDate ? colors.text : colors.textTertiary }]}>
+              {dueDate ? dueDate : 'Select date'}
+            </Text>
+            <Feather name="calendar" size={18} color={colors.textTertiary} />
+          </TouchableOpacity>
+        </View>
+        {showDatePicker && (
+          <DateTimePicker
+            value={dueDate ? new Date(dueDate) : new Date()}
+            mode="date"
+            is24Hour={true}
+            display="default"
+            onChange={({ nativeEvent }) => {
+              if (nativeEvent.timestamp !== undefined) {
+                const date = new Date(nativeEvent.timestamp);
+                setDueDate(date.toISOString().split('T')[0]);
+                setShowDatePicker(false);
+              } else {
+                setShowDatePicker(false);
+              }
+            }}
+            minimumDate={new Date(2020, 0, 1)}
+            maximumDate={new Date(2099, 11, 31)}
+            testID="dateTimePicker"
+          />
+        )}
         <Button title={initial ? 'Save Changes' : 'Create Task'} onPress={handleSave} loading={saving} style={{ marginTop: 8 }} />
       </View>
     </Modal>
@@ -192,6 +239,19 @@ export default function TasksScreen() {
 
   async function handleToggle(id) {
     try {
+      // Find the task to check ownership
+      const task = tasks.find(t => t.task_id === id);
+      if (!task) {
+        Alert.alert('Error', 'Task not found');
+        return;
+      }
+      
+      // Check if the task belongs to the current user
+      if (task.user_id !== user.user_id) {
+        Alert.alert('Not Allowed', 'You can only complete your own tasks');
+        return;
+      }
+      
       await taskService.toggleStatus(id);
       setTasks((prev) => prev.map((t) => t.task_id === id
         ? { ...t, status: t.status === 'completed' ? 'pending' : 'completed' } : t));
@@ -199,6 +259,17 @@ export default function TasksScreen() {
   }
 
   async function handleDelete(id) {
+    const task = tasks.find(t => t.task_id === id);
+    if (!task) {
+      Alert.alert('Error', 'Task not found');
+      return;
+    }
+    
+    if (task.user_id !== user.user_id) {
+      Alert.alert('Not Allowed', 'You can only delete your own tasks');
+      return;
+    }
+    
     Alert.alert('Delete Task', 'Are you sure?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
@@ -243,15 +314,18 @@ export default function TasksScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(item) => String(item.task_id)}
-        renderItem={({ item }) => (
-          <TaskItem
-            task={item}
-            onToggle={handleToggle}
-            onEdit={(t) => { setEditingTask(t); setModalVisible(true); }}
-            onDelete={handleDelete}
-            colors={colors}
-          />
-        )}
+        renderItem={({ item }) => {
+          const isOwner = item.user_id === user.user_id;
+          return (
+            <TaskItem
+              task={item}
+              onToggle={handleToggle}
+              onEdit={isOwner ? (t) => { setEditingTask(t); setModalVisible(true); } : () => Alert.alert('Not Allowed', 'You can only edit your own tasks')}
+              onDelete={handleDelete}
+              colors={colors}
+            />
+          );
+        }}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadTasks(); }} tintColor={colors.primary} />}
@@ -292,4 +366,7 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
   priorityRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   priorityBtn: { flex: 1, paddingVertical: 10, borderRadius: Spacing.radius.md, alignItems: 'center' },
+  datePickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
+  dateInput: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: '#333', borderRadius: 8, backgroundColor: '#1a1a1a' },
+  androidDatePicker: { padding: 16 },
 });

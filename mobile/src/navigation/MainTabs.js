@@ -15,6 +15,7 @@ import StatisticsScreen from '../screens/StatisticsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import CalendarScreen from '../screens/CalendarScreen';
+import FriendProgressScreen from '../screens/FriendProgressScreen';
 
 const Tab = createBottomTabNavigator();
 const ProfileStack = createNativeStackNavigator();
@@ -31,6 +32,7 @@ function ProfileStackNavigator() {
     >
       <ProfileStack.Screen name="Profile" component={ProfileScreen} />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} />
+      <ProfileStack.Screen name="FriendProgress" component={FriendProgressScreen} />
     </ProfileStack.Navigator>
   );
 }

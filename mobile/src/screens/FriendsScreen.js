@@ -67,35 +67,43 @@ function RequestRow({ request, type, onAccept, onReject, onCancel, colors }) {
   );
 }
 
-function SearchRow({ user, onSend, colors }) {
+function SearchRow({ user, onSend, colors, navigation }) {
   const status = user.relationship_status;
+  
+  const handleProfilePress = () => {
+    // Navigate to Me tab first, then to FriendProgress screen within ProfileStack
+    navigation.navigate('Me', { screen: 'FriendProgress', params: { userId: user.user_id } });
+  };
+
   return (
-    <Card style={styles.userRow}>
-      <Avatar name={user.name} colors={colors} />
-      <View style={styles.userInfo}>
-        <Text style={[Typography.styles.bodyMedium, { color: colors.text }]}>{user.name}</Text>
-        <Text style={[Typography.styles.tiny, { color: colors.textSecondary }]}>{user.email}</Text>
-      </View>
-      {status === 'none' && (
-        <TouchableOpacity onPress={() => onSend(user.user_id)} style={[styles.smBtn, { backgroundColor: colors.primary }]}>
-          <Feather name="user-plus" size={15} color="#fff" />
-        </TouchableOpacity>
-      )}
-      {status === 'pending' && (
-        <View style={[styles.statusPill, { backgroundColor: colors.warningLight || colors.warning + '18' }]}>
-          <Text style={[Typography.styles.tiny, { color: colors.warning }]}>Pending</Text>
+    <TouchableOpacity onPress={handleProfilePress} activeOpacity={0.85}>
+      <Card style={styles.userRow}>
+        <Avatar name={user.name} colors={colors} />
+        <View style={styles.userInfo}>
+          <Text style={[Typography.styles.bodyMedium, { color: colors.text }]}>{user.name}</Text>
+          <Text style={[Typography.styles.tiny, { color: colors.textSecondary }]}>{user.email}</Text>
         </View>
-      )}
-      {status === 'friends' && (
-        <View style={[styles.statusPill, { backgroundColor: colors.successLight || colors.success + '18' }]}>
-          <Text style={[Typography.styles.tiny, { color: colors.success }]}>Friends</Text>
-        </View>
-      )}
-    </Card>
+        {status === 'none' && (
+          <TouchableOpacity onPress={(e) => { e.stopPropagation(); onSend(user.user_id); }} style={[styles.smBtn, { backgroundColor: colors.primary }]}>
+            <Feather name="user-plus" size={15} color="#fff" />
+          </TouchableOpacity>
+        )}
+        {status === 'pending' && (
+          <View style={[styles.statusPill, { backgroundColor: colors.warningLight || colors.warning + '18' }]}>
+            <Text style={[Typography.styles.tiny, { color: colors.warning }]}>Pending</Text>
+          </View>
+        )}
+        {status === 'friends' && (
+          <View style={[styles.statusPill, { backgroundColor: colors.successLight || colors.success + '18' }]}>
+            <Text style={[Typography.styles.tiny, { color: colors.success }]}>Friends</Text>
+          </View>
+        )}
+      </Card>
+    </TouchableOpacity>
   );
 }
 
-export default function FriendsScreen() {
+export default function FriendsScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const [friends, setFriends] = useState([]);
   const [incoming, setIncoming] = useState([]);
@@ -204,7 +212,7 @@ export default function FriendsScreen() {
           data={searchResults}
           keyExtractor={(item) => String(item.user_id)}
           renderItem={({ item }) => (
-            <SearchRow user={item} onSend={handleSend} colors={colors} />
+            <SearchRow user={item} onSend={handleSend} colors={colors} navigation={navigation} />
           )}
           contentContainerStyle={styles.list}
           ListEmptyComponent={

@@ -1,0 +1,21 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Pure black background -->
+  <rect width="1024" height="1024" fill="#000000"/>
+  
+  <!-- Subtle light gray ring -->
+  <circle cx="512" cy="512" r="380" fill="none" stroke="#1A1A1A" stroke-width="8"/>
+  
+  <!-- Purple accent ring -->
+  <circle cx="512" cy="512" r="360" fill="none" stroke="#8B83FF" stroke-width="4" opacity="0.3"/>
+  
+  <!-- Checkmark symbol -->
+  <path d="M280 512 L440 672 L744 368" 
+        fill="none" 
+        stroke="#8B83FF" 
+        stroke-width="64" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+  
+  <!-- Small accent dot -->
+  <circle cx="744" cy="368" r="24" fill="#8B83FF"/>
+</svg>

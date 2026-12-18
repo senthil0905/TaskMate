@@ -1,22 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  View, Text, StyleSheet, ScrollView,
   Switch, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import Card from '../components/common/Card';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { userService } from '../services/userService';
 import { Typography, Spacing } from '../theme';
-
-const THEME_OPTIONS = [
-  { key: 'light', label: 'Light', icon: 'sun' },
-  { key: 'dark', label: 'Dark', icon: 'moon' },
-  { key: 'system', label: 'System', icon: 'monitor' },
-];
 
 function ToggleRow({ label, subtitle, value, onValueChange, colors }) {
   return (
@@ -38,7 +31,7 @@ function ToggleRow({ label, subtitle, value, onValueChange, colors }) {
 }
 
 export default function SettingsScreen() {
-  const { colors, isDark, themeMode, setTheme } = useTheme();
+  const { colors } = useTheme();
   const [settings, setSettings] = useState({
     notif_friend_requests: true,
     notif_task_updates: true,
@@ -74,46 +67,11 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <Text style={[Typography.styles.screenTitle, { color: colors.text, marginBottom: Spacing.xl }]}>
           Settings
         </Text>
-
-        {/* Appearance */}
-        <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>APPEARANCE</Text>
-        <Card style={styles.card}>
-          <Text style={[Typography.styles.bodyMedium, { color: colors.text, marginBottom: 12 }]}>Theme</Text>
-          <View style={styles.themeRow}>
-            {THEME_OPTIONS.map((opt) => (
-              <TouchableOpacity
-                key={opt.key}
-                onPress={() => setTheme(opt.key)}
-                style={[
-                  styles.themeBtn,
-                  {
-                    backgroundColor: themeMode === opt.key ? colors.primary : colors.inputBackground,
-                    borderColor: themeMode === opt.key ? colors.primary : colors.border,
-                  },
-                ]}
-              >
-                <Feather
-                  name={opt.icon}
-                  size={18}
-                  color={themeMode === opt.key ? '#fff' : colors.textSecondary}
-                />
-                <Text
-                  style={[
-                    Typography.styles.captionMedium,
-                    { color: themeMode === opt.key ? '#fff' : colors.textSecondary },
-                  ]}
-                >
-                  {opt.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Card>
 
         {/* Notifications */}
         <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>NOTIFICATIONS</Text>

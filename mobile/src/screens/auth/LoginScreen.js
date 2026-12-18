@@ -21,7 +21,7 @@ import { validateLoginForm } from '../../utils/validators';
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -50,7 +50,7 @@ export default function LoginScreen({ navigation }) {
       style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -59,16 +59,11 @@ export default function LoginScreen({ navigation }) {
         {/* Hero gradient header */}
         <View style={[styles.hero, styles.glassCard]}>
           <View style={styles.logoCircle}>
-            {/* Dark mode toggle */}
-            <TouchableOpacity onPress={() => setTheme(isDark ? 'light' : 'dark')} style={styles.themeToggle}>
-              <Feather name={isDark ? 'sun' : 'moon'} size={24} color={colors.textTertiary} />
-            </TouchableOpacity>
-          </View>
             <Feather name="check-circle" size={40} color="#FFFFFF" />
           </View>
           <Text style={styles.heroTitle}>TaskMate</Text>
           <Text style={styles.heroSub}>Your personal productivity companion</Text>
-        
+        </View>
 
         {/* Form */}
         <View style={[styles.form, { backgroundColor: colors.surface }]}>
@@ -149,7 +144,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },
-  themeToggle: { position: 'absolute', top: 10, right: 10 },
   logoCircle: {
     width: 80,
     height: 80,

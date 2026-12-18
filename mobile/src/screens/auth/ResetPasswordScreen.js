@@ -20,7 +20,7 @@ import { Typography, Spacing } from '../../theme';
 
 export default function ResetPasswordScreen({ navigation, route }) {
   const { resetPassword } = useAuth();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -85,7 +85,7 @@ export default function ResetPasswordScreen({ navigation, route }) {
       style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"

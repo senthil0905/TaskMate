@@ -1,35 +1,36 @@
 // ============================================
-// TaskMate Mobile — Color Palette
+// TaskMate Mobile — Black & Light Gray Theme
 // ============================================
-// Matches the web app's visual identity while
-// providing proper React Native theme support.
+// Pure black base with light gray surfaces
+// Minimal accent for primary actions only
 
 export const Colors = {
-  light: {
-    // Primary brand
-    primary: '#6C63FF',
-    primaryDark: '#5A52D5',
-    primaryLight: '#8B83FF',
-    primaryGhost: 'rgba(108, 99, 255, 0.08)',
+  // Single theme (dark) - Black & Light Gray
+  dark: {
+    // Primary accent (single accent color for CTAs)
+    primary: '#8B83FF',           // Purple accent for primary actions
+    primaryDark: '#6C63FF',
+    primaryLight: '#A49FFF',
+    primaryGhost: 'rgba(139, 131, 255, 0.12)',
 
-    // Backgrounds
-    background: '#F8F9FC',
-    surface: '#FFFFFF',
-    surfaceElevated: '#FFFFFF',
-    card: '#FFFFFF',
+    // Backgrounds - Pure black base
+    background: '#000000',        // Pure black base
+    surface: '#0D0D0D',           // Near black for cards
+    surfaceElevated: '#1A1A1A',   // Light gray for elevated surfaces
+    card: '#141414',              // Card background
 
-    // Text
-    text: '#1A1A2E',
-    textSecondary: '#6B7280',
-    textTertiary: '#9CA3AF',
-    textInverse: '#FFFFFF',
+    // Text - White to light gray scale
+    text: '#FFFFFF',              // Pure white for primary text
+    textSecondary: '#B3B3B3',     // Light gray for secondary text
+    textTertiary: '#808080',      // Medium gray for tertiary
+    textInverse: '#000000',       // Black for on-accent text
 
-    // Borders & dividers
-    border: '#E5E7EB',
-    borderLight: '#F3F4F6',
-    divider: '#F0F0F5',
+    // Borders & dividers - Subtle grays
+    border: '#2A2A2A',            // Subtle border
+    borderLight: '#1F1F1F',       // Very subtle
+    divider: '#1A1A1A',           // Divider lines
 
-    // Status colors
+    // Status colors (minimal, only for feedback)
     success: '#10B981',
     successLight: 'rgba(16, 185, 129, 0.1)',
     warning: '#F59E0B',
@@ -45,77 +46,77 @@ export const Colors = {
     priorityLow: '#10B981',
 
     // Tab bar
-    tabBar: '#FFFFFF',
-    tabBarBorder: '#E5E7EB',
-    tabBarActive: '#6C63FF',
-    tabBarInactive: '#9CA3AF',
+    tabBar: '#000000',
+    tabBarBorder: '#1A1A1A',
+    tabBarActive: '#8B83FF',
+    tabBarInactive: '#555555',
 
     // Input
-    inputBackground: '#F3F4F6',
-    inputBorder: '#E5E7EB',
-    inputText: '#1A1A2E',
-    inputPlaceholder: '#9CA3AF',
+    inputBackground: '#1A1A1A',
+    inputBorder: '#2A2A2A',
+    inputText: '#FFFFFF',
+    inputPlaceholder: '#666666',
+
+    // Misc
+    shadow: 'rgba(0, 0, 0, 0.5)',
+    overlay: 'rgba(0, 0, 0, 0.7)',
+    skeleton: '#1A1A1A',
+  },
+
+  // Light theme (for completeness - grayscale)
+  light: {
+    primary: '#6C63FF',
+    primaryDark: '#5A52D5',
+    primaryLight: '#8B83FF',
+    primaryGhost: 'rgba(108, 99, 255, 0.08)',
+
+    // Backgrounds - White base with light grays
+    background: '#FAFAFA',
+    surface: '#FFFFFF',
+    surfaceElevated: '#F5F5F5',
+    card: '#FFFFFF',
+
+    // Text - Black to dark gray scale
+    text: '#0A0A0A',
+    textSecondary: '#525252',
+    textTertiary: '#737373',
+    textInverse: '#FFFFFF',
+
+    // Borders & dividers
+    border: '#E5E5E5',
+    borderLight: '#F5F5F5',
+    divider: '#F0F0F0',
+
+    // Status colors
+    success: '#10B981',
+    successLight: 'rgba(16, 185, 129, 0.1)',
+    warning: '#F59E0B',
+    warningLight: 'rgba(245, 158, 11, 0.1)',
+    error: '#EF4444',
+    errorLight: 'rgba(239, 68, 68, 0.1)',
+    info: '#3B82F6',
+    infoLight: 'rgba(59, 130, 246, 0.1)',
+
+    // Priority colors
+    priorityHigh: '#EF4444',
+    priorityMedium: '#F59E0B',
+    priorityLow: '#10B981',
+
+    // Tab bar
+    tabBar: '#FFFFFF',
+    tabBarBorder: '#E5E5E5',
+    tabBarActive: '#6C63FF',
+    tabBarInactive: '#A3A3A3',
+
+    // Input
+    inputBackground: '#F5F5F5',
+    inputBorder: '#E5E5E5',
+    inputText: '#0A0A0A',
+    inputPlaceholder: '#A3A3A3',
 
     // Misc
     shadow: 'rgba(0, 0, 0, 0.08)',
     overlay: 'rgba(0, 0, 0, 0.5)',
-    skeleton: '#E5E7EB',
-  },
-
-  dark: {
-    // Primary brand
-    primary: '#8B83FF',
-    primaryDark: '#6C63FF',
-    primaryLight: '#A49FFF',
-    primaryGhost: 'rgba(139, 131, 255, 0.12)',
-
-    // Backgrounds
-    background: '#0F0F1A',
-    surface: '#1A1A2E',
-    surfaceElevated: '#252540',
-    card: '#1E1E35',
-
-    // Text
-    text: '#F0F0F5',
-    textSecondary: '#9CA3AF',
-    textTertiary: '#6B7280',
-    textInverse: '#1A1A2E',
-
-    // Borders & dividers
-    border: '#2D2D4A',
-    borderLight: '#252540',
-    divider: '#252540',
-
-    // Status colors
-    success: '#34D399',
-    successLight: 'rgba(52, 211, 153, 0.15)',
-    warning: '#FBBF24',
-    warningLight: 'rgba(251, 191, 36, 0.15)',
-    error: '#F87171',
-    errorLight: 'rgba(248, 113, 113, 0.15)',
-    info: '#60A5FA',
-    infoLight: 'rgba(96, 165, 250, 0.15)',
-
-    // Priority colors
-    priorityHigh: '#F87171',
-    priorityMedium: '#FBBF24',
-    priorityLow: '#34D399',
-
-    // Tab bar
-    tabBar: '#1A1A2E',
-    tabBarBorder: '#2D2D4A',
-    tabBarActive: '#8B83FF',
-    tabBarInactive: '#6B7280',
-
-    // Input
-    inputBackground: '#252540',
-    inputBorder: '#2D2D4A',
-    inputText: '#F0F0F5',
-    inputPlaceholder: '#6B7280',
-
-    // Misc
-    shadow: 'rgba(0, 0, 0, 0.3)',
-    overlay: 'rgba(0, 0, 0, 0.7)',
-    skeleton: '#252540',
+    skeleton: '#E5E5E5',
   },
 };
